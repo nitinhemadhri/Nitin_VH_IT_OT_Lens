@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-OT LENS — Plant Digital Maturity & Data-Readiness Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#0B0E13;
+    --panel:#141A22;
+    --panel-2:#1A2129;
+    --line:#28323D;
+    --line-soft:#212A33;
+    --txt:#E7EDF3;
+    --muted:#8593A2;
+    --muted-2:#5E6B78;
+    --teal:#34E0C8;
+    --teal-dim:#1d8a7c;
+    --violet:#A78BFA;
+    --green:#4ADE80;
+    --amber:#FBBF24;
+    --red:#F87171;
+    --grid: rgba(255,255,255,0.025);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Archivo',sans-serif;
+    background:var(--canvas);
+    color:var(--txt);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      radial-gradient(900px 500px at 80% -10%, rgba(52,224,200,0.06), transparent 60%);
+    background-size: 48px 48px, 48px 48px, 100% 100%;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* ---------- header ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    background:rgba(11,14,19,0.78);
+    backdrop-filter:blur(10px);
+    position:sticky;top:0;z-index:50;
+  }
+  .bar{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    font-weight:900;font-size:24px;letter-spacing:-0.5px;display:flex;align-items:center;gap:2px;
+  }
+  .logo .inf{color:var(--violet);font-size:26px;transform:translateY(1px)}
+  .crumb{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2);
+    text-transform:uppercase;letter-spacing:2px;padding-left:14px;margin-left:6px;border-left:1px solid var(--line)
+  }
+  .pill{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--teal);
+    border:1px solid var(--teal-dim);border-radius:999px;padding:5px 12px;text-transform:uppercase;
+    background:rgba(52,224,200,0.06)
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 40px;position:relative}
+  .tag{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--teal);
+    text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px
+  }
+  .tag::before{content:"";width:30px;height:1px;background:var(--teal)}
+  h1.title{
+    font-size:clamp(38px,6vw,68px);font-weight:900;line-height:0.98;letter-spacing:-2px;max-width:14ch
+  }
+  h1.title b{color:var(--teal);font-weight:900}
+  .sub{color:var(--muted);font-size:18px;max-width:62ch;margin-top:22px;line-height:1.6}
+  .specs{display:flex;gap:36px;margin-top:36px;flex-wrap:wrap}
+  .spec .k{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2);letter-spacing:2px;text-transform:uppercase}
+  .spec .v{font-size:15px;color:var(--txt);margin-top:6px;font-weight:600}
+
+  /* ---------- section frame ---------- */
+  section.block{padding:40px 0 10px}
+  .step-h{display:flex;align-items:baseline;gap:16px;margin-bottom:22px}
+  .step-n{font-family:'JetBrains Mono',monospace;color:var(--teal);font-size:13px;letter-spacing:2px}
+  .step-t{font-size:24px;font-weight:800;letter-spacing:-0.5px}
+  .step-d{color:var(--muted);font-size:14px;margin-left:auto;max-width:46ch;text-align:right}
+
+  /* ---------- input panel ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+  .io{padding:22px}
+  .io-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px}
+  .io-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:1px}
+  .io-label b{color:var(--txt)}
+  textarea{
+    width:100%;height:200px;background:#0C1116;border:1px solid var(--line);border-radius:10px;
+    color:#BFD2D0;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;padding:16px;resize:vertical;
+  }
+  textarea:focus{outline:none;border-color:var(--teal-dim);box-shadow:0 0 0 3px rgba(52,224,200,0.08)}
+  .btn-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+  button{font-family:'Archivo',sans-serif;cursor:pointer;border:none;border-radius:10px;font-weight:700;font-size:14px;transition:.18s}
+  .btn-primary{background:var(--teal);color:#062420;padding:13px 26px;letter-spacing:.3px}
+  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:13px 20px}
+  .btn-ghost:hover{color:var(--txt);border-color:var(--muted-2)}
+  .hint{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2);margin-top:12px;letter-spacing:.5px}
+
+  /* ---------- results ---------- */
+  #results{display:none;animation:fade .5s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .grid-top{display:grid;grid-template-columns:340px 1fr;gap:20px;margin-bottom:20px}
+  @media(max-width:860px){.grid-top{grid-template-columns:1fr}}
+
+  /* gauge */
+  .gauge-card{padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .gauge-card::after{content:"";position:absolute;inset:0;background:radial-gradient(300px 200px at 50% 0%,rgba(52,224,200,0.07),transparent 70%);pointer-events:none}
+  .gauge{position:relative;width:230px;height:230px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gscore{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:56px;line-height:1;letter-spacing:-2px}
+  .gout{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted-2);margin-top:4px}
+  .glabel{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:20px}
+  .gband{font-size:15px;font-weight:700;margin-top:6px}
+
+  /* sub-scores */
+  .subs{display:grid;grid-template-rows:1fr 1fr;gap:20px}
+  .sub-card{padding:22px}
+  .sub-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .sub-title{font-size:14px;font-weight:800;letter-spacing:.3px}
+  .sub-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--teal)}
+  .meter{margin-bottom:13px}
+  .meter:last-child{margin-bottom:0}
+  .meter-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+  .meter-top .ml{color:var(--muted)}
+  .meter-top .mw{font-family:'JetBrains Mono',monospace;color:var(--muted-2);font-size:11px}
+  .track{height:7px;background:#0C1116;border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+
+  /* table */
+  .tbl-card{padding:0;overflow:hidden;margin-bottom:20px}
+  .tbl-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .tbl-head h3{font-size:15px;font-weight:800}
+  .legend{display:flex;gap:16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;transform:translateY(1px)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+  th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted-2);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:500}
+  td{padding:13px 16px;border-bottom:1px solid var(--line-soft);color:var(--txt)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,255,255,0.012)}
+  .mname{font-weight:700}
+  .msec{color:var(--muted-2);font-size:11px;font-family:'JetBrains Mono',monospace}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:6px;letter-spacing:.5px;white-space:nowrap}
+  .c-green{background:rgba(74,222,128,0.12);color:var(--green)}
+  .c-amber{background:rgba(251,191,36,0.12);color:var(--amber)}
+  .c-red{background:rgba(248,113,113,0.12);color:var(--red)}
+  .plant-tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+  .barcell{display:flex;align-items:center;gap:9px}
+  .barcell .mini{width:60px;height:6px;background:#0C1116;border-radius:99px;overflow:hidden}
+  .barcell .mini i{display:block;height:100%;border-radius:99px}
+  .barcell span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+
+  /* findings */
+  .find-card{padding:0;overflow:hidden}
+  .find-empty{padding:34px 26px;text-align:center}
+  .find-empty p{color:var(--muted);font-size:14px;max-width:50ch;margin:0 auto 18px}
+  .find-body{display:none}
+  .find-h{padding:18px 26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .find-h .dot{width:8px;height:8px;border-radius:99px;background:var(--teal);box-shadow:0 0 12px var(--teal)}
+  .find-h h3{font-size:15px;font-weight:800}
+  .find-h .ai{margin-left:14px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted-2);letter-spacing:1px}
+  .copy-btn{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;color:var(--teal);background:rgba(52,224,200,0.07);border:1px solid var(--teal-dim);border-radius:8px;padding:7px 13px;cursor:pointer;transition:.15s}
+  .copy-btn:hover{background:rgba(52,224,200,0.16)}
+  .find-inner [contenteditable], .roadmap{outline:none}
+  .find-inner:focus, .roadmap:focus{outline:none}
+  .find-inner{padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media(max-width:780px){.find-inner{grid-template-columns:1fr}}
+  .fcol h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
+  .fcol.asis h4{color:var(--amber)}
+  .fcol.tobe h4{color:var(--green)}
+  .fitem{display:flex;gap:11px;margin-bottom:12px;font-size:13.5px;color:#CBD6E0;line-height:1.55}
+  .fitem b{color:var(--txt)}
+  .fitem .mk{color:var(--teal);font-family:'JetBrains Mono',monospace;flex-shrink:0}
+  .roadmap{padding:0 26px 26px}
+  .roadmap h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:780px){.phases{grid-template-columns:1fr}}
+  .phase{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px;position:relative}
+  .phase .pn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:1px;margin-bottom:8px}
+  .phase .pt{font-weight:800;font-size:14px;margin-bottom:8px}
+  .phase .pd{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+  .loading{display:none;padding:30px;text-align:center}
+  .loading .lbar{height:3px;width:200px;margin:0 auto;background:#0C1116;border-radius:99px;overflow:hidden}
+  .loading .lbar i{display:block;height:100%;width:40%;background:var(--teal);border-radius:99px;animation:slide 1s infinite}
+  @keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
+  .loading p{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-top:14px;letter-spacing:1px}
+
+  footer{border-top:1px solid var(--line);margin-top:70px;padding:30px 0;color:var(--muted-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <div class="logo">algo<span class="inf">8</span></div>
+      <div class="crumb">IT-OT&nbsp;Lens</div>
+    </div>
+    <div class="pill">● Prototype v1</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="tag">Plant Digital Maturity &middot; Data-Readiness</div>
+    <h1 class="title">IT-OT<br><b>LENS</b></h1>
+    <p class="sub">One engine on two foundations &mdash; the <b style="color:var(--teal)">OT/IT Setup</b> and the <b style="color:var(--teal)">Data Lake</b>. Field engineers upload the machine-wise PLC / SCADA / MES collection sheet. IT-OT Lens scores the plant&rsquo;s IT/OT infrastructure maturity, maps which OT sources are ready to feed a centralized data lake, flags line-wise integration gaps, and drafts the Industry&nbsp;4.0 Bedrock diagnostic section &mdash; turning days of manual scoring into minutes.</p>
+    <div class="specs">
+      <div class="spec"><div class="k">Input</div><div class="v">Machine-wise OT collection sheet</div></div>
+      <div class="spec"><div class="k">Method</div><div class="v">Weighted maturity scoring (1&ndash;10)</div></div>
+      <div class="spec"><div class="k">Output</div><div class="v">Score · Gap map · Draft findings</div></div>
+      <div class="spec"><div class="k">Reuse</div><div class="v">Every plant diagnostic</div></div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="block">
+    <div class="step-h">
+      <span class="step-n">STEP&nbsp;01</span>
+      <span class="step-t">Ingest floor data</span>
+      <span class="step-d">Paste or upload the collection sheet. Columns: machine, section, plant, plc, scada, sensors, connectivity, historian, capture.</span>
+    </div>
+    <div class="panel io">
+      <div class="io-top">
+        <div class="io-label">SOURCE &mdash; <b>machine_collection_sheet.csv</b> &middot; sample loaded (JK Fenner Madurai)</div>
+      </div>
+      <textarea id="csv" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="runDiagnostic()">▸ Run Diagnostic</button>
+        <button class="btn-ghost" onclick="document.getElementById('file').click()">Upload CSV</button>
+        <button class="btn-ghost" onclick="loadSample()">Reset Sample</button>
+        <input type="file" id="file" accept=".csv,.txt" style="display:none" onchange="loadFile(event)">
+      </div>
+      <div class="hint">// One row per machine. plc/scada/historian = yes·partial·no · connectivity = connected·partial·none · capture = auto·mixed·manual</div>
+    </div>
+  </section>
+
+  <div class="loading" id="loading"><div class="lbar"><i></i></div><p>Scoring infrastructure &amp; data availability…</p></div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <section class="block">
+      <div class="step-h">
+        <span class="step-n">STEP&nbsp;02</span>
+        <span class="step-t">Digital maturity readout</span>
+        <span class="step-d">Auto-scored on Algo8&rsquo;s weighted methodology &mdash; Infrastructure (PLC·SCADA·hardware) and Data Availability (OT data·historian·logs·sensors).</span>
+      </div>
+
+      <div class="grid-top">
+        <div class="panel gauge-card">
+          <div class="gauge">
+            <svg width="230" height="230" viewBox="0 0 230 230">
+              <circle cx="115" cy="115" r="100" fill="none" stroke="#1A2129" stroke-width="16"/>
+              <circle id="arc" cx="115" cy="115" r="100" fill="none" stroke="var(--teal)" stroke-width="16"
+                      stroke-linecap="round" stroke-dasharray="628" stroke-dashoffset="628"/>
+            </svg>
+            <div class="center">
+              <div class="gscore mono" id="scoreVal">0.0</div>
+              <div class="gout">/ 10.0</div>
+            </div>
+          </div>
+          <div class="glabel">Plant Readiness Index</div>
+          <div class="gband" id="band">&mdash;</div>
+        </div>
+
+        <div class="subs">
+          <div class="panel sub-card">
+            <div class="sub-head"><span class="sub-title">Infrastructure Maturity</span><span class="sub-val mono" id="infraVal">0</span></div>
+            <div class="meter"><div class="meter-top"><span class="ml">PLC Automation</span><span class="mw">30% wt</span></div><div class="track"><div class="fill" id="m-plc" style="width:0"></div></div></div>
+            <div class="meter"><div class="meter-top"><span class="ml">SCADA Integration</span><span class="mw">45% wt</span></div><div class="track"><div class="fill" id="m-scada" style="width:0"></div></div></div>
+            <div class="meter"><div class="meter-top"><span class="ml">Sensors / Hardware</span><span class="mw">25% wt</span></div><div class="track"><div class="fill" id="m-hw" style="width:0"></div></div></div>
+          </div>
+          <div class="panel sub-card">
+            <div class="sub-head"><span class="sub-title">Data Availability</span><span class="sub-val mono" id="dataVal">0</span></div>
+            <div class="meter"><div class="meter-top"><span class="ml">Machine OT Data</span><span class="mw">25% wt</span></div><div class="track"><div class="fill" id="m-ot" style="width:0"></div></div></div>
+            <div class="meter"><div class="meter-top"><span class="ml">Historian Coverage</span><span class="mw">35% wt</span></div><div class="track"><div class="fill" id="m-hist" style="width:0"></div></div></div>
+            <div class="meter"><div class="meter-top"><span class="ml">Digital vs Paper Capture</span><span class="mw">20% wt</span></div><div class="track"><div class="fill" id="m-paper" style="width:0"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- table -->
+      <div class="panel tbl-card">
+        <div class="tbl-head">
+          <h3>Line-wise data-lake integration readiness</h3>
+          <div class="legend">
+            <span><i style="background:var(--green)"></i>Ready</span>
+            <span><i style="background:var(--amber)"></i>Partial</span>
+            <span><i style="background:var(--red)"></i>Gap</span>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr>
+              <th>Machine / Section</th><th>Plant</th><th>PLC</th><th>SCADA</th><th>Connectivity</th><th>Historian</th><th>Readiness</th><th>Ingestion</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="block">
+      <div class="step-h">
+        <span class="step-n">STEP&nbsp;03</span>
+        <span class="step-t">Draft the diagnostic section</span>
+        <span class="step-d">Generates the as-is / to-be narrative and a phased recommendation, ready to drop into the report.</span>
+      </div>
+      <div class="panel find-card">
+        <div class="find-empty" id="findEmpty">
+          <p>Generate the Industry&nbsp;4.0 Bedrock write-up &mdash; current state, target state, and a Phase 1&ndash;3 roadmap &mdash; from the scored data above.</p>
+          <button class="btn-primary" onclick="generateFindings()">✦ Generate Findings</button>
+        </div>
+        <div class="find-body" id="findBody">
+          <div class="find-h"><span class="dot"></span><h3>Industry 4.0 Bedrock — Data &amp; Digital Maturity (auto-draft)</h3><button class="copy-btn" id="copyBtn" onclick="copyFindings()">⧉ Copy section</button><span class="ai">generated · editable</span></div>
+          <div class="find-inner" contenteditable="true" spellcheck="false">
+            <div class="fcol asis"><h4>Current state (as-is)</h4><div id="asis"></div></div>
+            <div class="fcol tobe"><h4>Target state (to-be)</h4><div id="tobe"></div></div>
+          </div>
+          <div class="roadmap" contenteditable="true" spellcheck="false">
+            <h4>Phased recommendation</h4>
+            <div class="phases">
+              <div class="phase"><div class="pn">PHASE 01 · 0&ndash;90 DAYS</div><div class="pt">OT/IT Setup (F0)</div><div class="pd" id="ph1"></div></div>
+              <div class="phase"><div class="pn">PHASE 02 · 3&ndash;6 MONTHS</div><div class="pt">Data Integration &amp; Lake (F2.1)</div><div class="pd" id="ph2"></div></div>
+              <div class="phase"><div class="pn">PHASE 03 · 6&ndash;12 MONTHS</div><div class="pt">AI on Existing Data</div><div class="pd" id="ph3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>ALGO8 · IT-OT LENS · INTERNAL PROTOTYPE</span>
+    <span>Scoring logic runs locally · production wires to Claude API for narrative</span>
+  </footer>
+</div>
+
+<script>
+const SAMPLE = `machine,section,plant,plc,scada,sensors,connectivity,historian,capture
+Banbury Mixer 1,Mixing,MDU1,yes,yes,4,connected,yes,auto
+Banbury Mixer 2,Mixing,MDU1,yes,yes,3,connected,partial,auto
+Compound Prep Line,Preparation,MDU1,yes,yes,3,connected,partial,auto
+Calender Line,Preparation,MDU1,yes,partial,2,partial,no,mixed
+Wrap Belt Line 1,Wrap Belt,MDU1,yes,no,1,partial,no,manual
+Wrap Belt Line 2,Wrap Belt,MDU1,partial,no,0,none,no,manual
+Building Line A,Building,MDU1,yes,no,1,none,no,manual
+Curing Press Bank,Curing,MDU1,yes,partial,2,partial,no,mixed
+Finishing / Trim,Finishing,MDU1,partial,no,0,none,no,manual
+Traceability Station,Quality,MDU2,yes,yes,4,connected,yes,auto
+Online Measurement,Quality,MDU2,yes,yes,3,connected,yes,auto
+Building Line (MDU2),Building,MDU2,yes,yes,3,connected,partial,auto
+Curing (MDU2),Curing,MDU2,yes,partial,2,partial,partial,mixed`;
+
+function loadSample(){document.getElementById('csv').value=SAMPLE;}
+loadSample();
+
+function loadFile(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{document.getElementById('csv').value=ev.target.result;};
+  r.readAsText(f);
+}
+
+const lvl = {yes:1, partial:0.5, no:0, connected:1, none:0, auto:1, mixed:0.5, manual:0};
+
+function parse(text){
+  const lines=text.trim().split(/\r?\n/).filter(x=>x.trim());
+  const head=lines[0].split(',').map(s=>s.trim().toLowerCase());
+  return lines.slice(1).map(ln=>{
+    const c=ln.split(',').map(s=>s.trim());
+    const o={}; head.forEach((h,i)=>o[h]=(c[i]||'').toLowerCase());
+    o._name=c[head.indexOf('machine')]||'Machine';
+    o._sec =c[head.indexOf('section')]||'';
+    o._plant=(c[head.indexOf('plant')]||'').toUpperCase();
+    return o;
+  });
+}
+
+function n(v){return isNaN(parseFloat(v))?0:parseFloat(v);}
+function g(v,k){const x=(v[k]||'').trim();return lvl[x]!==undefined?lvl[x]:0;}
+function sensorPts(s){const c=n(s);return c>=3?1:(c>=1?0.5:0);}
+
+function scoreMachine(m){
+  // infrastructure (0-100): plc 30, scada 45, hardware 25
+  const infra = g(m,'plc')*30 + g(m,'scada')*45 + sensorPts(m.sensors)*25;
+  // data availability (0-100): ot 25, historian 35, capture(paper inverse) 20, sensor/smart 20
+  const data = g(m,'connectivity')*25 + g(m,'historian')*35 + g(m,'capture')*20 + sensorPts(m.sensors)*20;
+  const raw = (infra+data)/2;
+  const score = 1 + (raw/100)*9;
+  // ingestion readiness
+  const conn=g(m,'connectivity'), hist=g(m,'historian');
+  let ing='gap';
+  if(conn===1 && hist>=0.5) ing='ready';
+  else if(conn>=0.5) ing='partial';
+  return {infra,data,score,ing,plc:g(m,'plc'),scada:g(m,'scada'),conn,hist};
+}
+
+let STATE=null;
+
+function runDiagnostic(){
+  const machines=parse(document.getElementById('csv').value);
+  if(!machines.length)return;
+  const loading=document.getElementById('loading');
+  document.getElementById('results').style.display='none';
+  loading.style.display='block';
+
+  setTimeout(()=>{
+    const scored=machines.map(m=>({m,s:scoreMachine(m)}));
+    const avg=k=>scored.reduce((a,x)=>a+x.s[k],0)/scored.length;
+    const infra=avg('infra'), data=avg('data'), score=avg('score');
+    // component averages for meters
+    const plcW=scored.reduce((a,x)=>a+x.s.plc,0)/scored.length*100;
+    const scadaW=scored.reduce((a,x)=>a+x.s.scada,0)/scored.length*100;
+    const hwW=scored.reduce((a,x)=>a+sensorPts(x.m.sensors),0)/scored.length*100;
+    const otW=scored.reduce((a,x)=>a+x.s.conn,0)/scored.length*100;
+    const histW=scored.reduce((a,x)=>a+x.s.hist,0)/scored.length*100;
+    const paperW=scored.reduce((a,x)=>a+g(x.m,'capture'),0)/scored.length*100;
+    STATE={scored,infra,data,score,counts:{
+      ready:scored.filter(x=>x.s.ing==='ready').length,
+      partial:scored.filter(x=>x.s.ing==='partial').length,
+      gap:scored.filter(x=>x.s.ing==='gap').length,
+      total:scored.length
+    }};
+
+    loading.style.display='none';
+    document.getElementById('results').style.display='block';
+    renderGauge(score);
+    document.getElementById('infraVal').textContent=Math.round(infra);
+    document.getElementById('dataVal').textContent=Math.round(data);
+    setBar('m-plc',plcW); setBar('m-scada',scadaW); setBar('m-hw',hwW);
+    setBar('m-ot',otW); setBar('m-hist',histW); setBar('m-paper',paperW);
+    renderRows(scored);
+    // reset findings
+    document.getElementById('findEmpty').style.display='block';
+    document.getElementById('findBody').style.display='none';
+    document.getElementById('results').scrollIntoView({behavior:'smooth'});
+  },850);
+}
+
+function colorFor(v){return v>=70?'var(--green)':v>=40?'var(--amber)':'var(--red)';}
+function setBar(id,v){const el=document.getElementById(id);el.style.width=v+'%';el.style.background=colorFor(v);}
+
+function renderGauge(score){
+  const pct=score/10;
+  const circ=628;
+  const arc=document.getElementById('arc');
+  arc.style.transition='stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)';
+  setTimeout(()=>arc.style.strokeDashoffset=circ*(1-pct),50);
+  const col=score>=7?'var(--green)':score>=5?'var(--teal)':score>=3.5?'var(--amber)':'var(--red)';
+  arc.style.stroke=col;
+  // count up
+  const el=document.getElementById('scoreVal'); let cur=0;
+  const tick=()=>{cur+=score/30; if(cur>=score)cur=score; el.textContent=cur.toFixed(1); if(cur<score)requestAnimationFrame(tick);};
+  tick();
+  const band=document.getElementById('band');
+  const txt=score>=7?'Connected / Advanced':score>=5?'Selective digitalization':score>=3.5?'Foundational gaps':'Largely manual';
+  band.textContent=txt; band.style.color=col;
+}
+
+function renderRows(scored){
+  const tb=document.getElementById('rows'); tb.innerHTML='';
+  const lab={1:'Yes',0.5:'Partial',0:'No'};
+  const connLab={1:'Connected',0.5:'Partial',0:'None'};
+  scored.forEach(({m,s})=>{
+    const r=Math.round(s.score*10);
+    const chip = s.ing==='ready'?'<span class="chip c-green">READY</span>':
+                 s.ing==='partial'?'<span class="chip c-amber">PARTIAL</span>':
+                 '<span class="chip c-red">GAP</span>';
+    const barCol=colorFor(s.score*10);
+    tb.innerHTML+=`<tr>
+      <td><div class="mname">${m._name}</div><div class="msec">${m._sec}</div></td>
+      <td><span class="plant-tag">${m._plant}</span></td>
+      <td>${lab[s.plc]}</td>
+      <td>${lab[s.scada]}</td>
+      <td>${connLab[s.conn]}</td>
+      <td>${lab[s.hist]}</td>
+      <td><div class="barcell"><div class="mini"><i style="width:${s.score*10}%;background:${barCol}"></i></div><span>${s.score.toFixed(1)}</span></div></td>
+      <td>${chip}</td>
+    </tr>`;
+  });
+}
+
+function generateFindings(){
+  if(!STATE)return;
+  const c=STATE.counts;
+  const mdu1=STATE.scored.filter(x=>x.m._plant==='MDU1');
+  const mdu2=STATE.scored.filter(x=>x.m._plant==='MDU2');
+  const a1=mdu1.length?(mdu1.reduce((a,x)=>a+x.s.score,0)/mdu1.length):0;
+  const a2=mdu2.length?(mdu2.reduce((a,x)=>a+x.s.score,0)/mdu2.length):0;
+  const noScada=STATE.scored.filter(x=>x.s.scada<1).length;
+  const noHist=STATE.scored.filter(x=>x.s.hist===0).length;
+  const manual=STATE.scored.filter(x=>g(x.m,'capture')===0).length;
+
+  const asis=[
+    [`${c.gap}/${c.total}`, `lines have a <b>data-lake integration gap</b> &mdash; no connectivity or historian path today.`],
+    [`${noScada}`, `machines lack full <b>SCADA integration</b>, leaving PLC data siloed and stored locally.`],
+    [`${noHist}`, `machines have <b>no historian coverage</b>, so there is no time-series record for analysis.`],
+    [`${manual}`, `lines still rely on <b>manual / paper capture</b>, breaking the digital thread.`],
+    [`Δ ${(a1).toFixed(1)} vs ${(a2).toFixed(1)}`, `<b>MDU1 vs MDU2</b> readiness split confirms MDU2 as the connected benchmark.`]
+  ];
+  const tobe=[
+    ['→','<b>Centralized data-acquisition layer</b> over existing PLC/SCADA, on a segregated IT/OT network.'],
+    ['→','<b>Custom ETL connectors</b> draw PLC, SCADA, sensor, historian, LIMS &amp; maintenance data into one data lake.'],
+    ['→','A <b>metadata layer</b> standardises source, timestamp, batch &amp; unit &mdash; the single source of truth.'],
+    ['→','<b>Minimum viable digital layer</b> for legacy / manual lines (low-cost cycle &amp; output capture).'],
+    ['→','<b>Real-time ingestion</b> unlocks AI on trusted MES data without overbuilding instrumentation.']
+  ];
+  document.getElementById('asis').innerHTML=asis.map(([k,t])=>`<div class="fitem"><span class="mk">${k}</span><span>${t}</span></div>`).join('');
+  document.getElementById('tobe').innerHTML=tobe.map(([k,t])=>`<div class="fitem"><span class="mk">${k}</span><span>${t}</span></div>`).join('');
+
+  document.getElementById('ph1').innerHTML=`Upgrade PLCs &amp; OS on priority lines, install sensors on the ${noScada} under-instrumented machines, stand up the centralized data-acquisition system and IT/OT segregation.`;
+  document.getElementById('ph2').innerHTML=`Build connectors for the ${c.ready+c.partial} integration-capable lines, add the metadata layer, and stabilise the gateway-to-data-lake path with real-time ingestion.`;
+  document.getElementById('ph3').innerHTML=`Deploy the first AI use case on already-trusted MDU1 mixing/prep data (golden-batch / quality prediction) &mdash; fastest credibility win, no new sensors.`;
+
+  document.getElementById('findEmpty').style.display='none';
+  document.getElementById('findBody').style.display='block';
+  document.getElementById('findBody').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function copyFindings(){
+  const grab=sel=>Array.from(document.querySelectorAll(sel)).map(e=>e.innerText.trim()).filter(Boolean);
+  const asis=grab('#asis .fitem');
+  const tobe=grab('#tobe .fitem');
+  const lines=[];
+  lines.push('INDUSTRY 4.0 BEDROCK — DATA & DIGITAL MATURITY','');
+  lines.push('CURRENT STATE (AS-IS)'); asis.forEach(t=>lines.push(' - '+t));
+  lines.push('','TARGET STATE (TO-BE)'); tobe.forEach(t=>lines.push(' - '+t));
+  lines.push('','PHASED RECOMMENDATION');
+  lines.push(' Phase 1 (0–90 days) — OT/IT Setup (F0): '+document.getElementById('ph1').innerText.trim());
+  lines.push(' Phase 2 (3–6 months) — Data Integration & Lake (F2.1): '+document.getElementById('ph2').innerText.trim());
+  lines.push(' Phase 3 (6–12 months) — AI on Existing Data: '+document.getElementById('ph3').innerText.trim());
+  const text=lines.join('\n');
+  const btn=document.getElementById('copyBtn');
+  const done=()=>{btn.textContent='✓ Copied';setTimeout(()=>btn.textContent='⧉ Copy section',1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>fallback(text,done));}
+  else fallback(text,done);
+}
+function fallback(text,done){
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
